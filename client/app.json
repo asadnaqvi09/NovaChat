@@ -1,0 +1,95 @@
+{
+  "expo": {
+    "name": "NovaChat",
+    "slug": "novachat",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "novachat",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.novachat.app",
+      "bitcode": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "NovaChat needs camera access for video calls.",
+        "NSMicrophoneUsageDescription": "NovaChat needs microphone access for voice notes and calls.",
+        "NSPhotoLibraryUsageDescription": "NovaChat needs photo library access to share and save media.",
+        "NSPhotoLibraryAddUsageDescription": "NovaChat needs permission to save photos and voice notes to your library.",
+        "UIBackgroundModes": ["audio", "voip"]
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#16A34A",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "com.novachat.app",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.CHANGE_NETWORK_STATE",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.INTERNET",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.VIBRATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "extra": {
+      "eas": {
+        "projectId": ""
+      }
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-sqlite",
+      "expo-dev-client",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#16A34A",
+          "sounds": [],
+          "defaultChannel": "messages"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "NovaChat needs access to your photos to share images."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "NovaChat needs photo library access to share and save media.",
+          "savePhotosPermission": "NovaChat needs permission to save photos and voice notes to your library.",
+          "granularPermissions": ["photo", "video", "audio"]
+        }
+      ],
+      [
+        "expo-av",
+        {
+          "microphonePermission": "NovaChat needs microphone access for voice notes and calls."
+        }
+      ],
+      [
+        "./plugins/withReactNativeWebrtc.js",
+        {
+          "cameraPermission": "NovaChat needs camera access for video calls.",
+          "microphonePermission": "NovaChat needs microphone access for voice and video calls."
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+config:
+  target: 'http://127.0.0.1:5000'
+  phases:
+    - duration: 30
+      arrivalRate: 5
+      name: warm-up
+    - duration: 60
+      arrivalRate: 15
+      name: sustained
+  defaults:
+    headers:
+      Content-Type: application/json
+scenarios:
+  - name: Health + OTP gate
+    flow:
+      - get:
+          url: /health
+          expect:
+            - statusCode: 200
+            - hasHeader: X-Request-Id
+      - get:
+          url: /v1/notifications/health
+          expect:
+            - statusCode: 200
+      - post:
+          url: /v1/auth/otp/request
+          json:
+            phone: '+14155559999'
+            defaultCountry: 'US'
+          expect:
+            - statusCode:
+                - 200
+                - 429

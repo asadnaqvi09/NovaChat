@@ -1,0 +1,26 @@
+# Nested README docs — keep only the project root README.md
+**/README.md
+**/readme.md
+**/Readme.md
+!/README.md
+
+# Docs (includes local Firebase service-account JSON — never commit)
+docs/
+.vscode/
+
+# Secrets / env
+.env
+.env.*
+!**/.env.example
+**/*firebase-adminsdk*.json
+**/*serviceAccount*.json
+**/service-account*.json
+
+# Dependencies / tooling
+node_modules/
+.expo/
+dist/
+web-build/
+coverage/
+*.log
+.DS_Store

@@ -1,0 +1,9 @@
+const ALLOWED_REACTION_EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+const DELETE_EVERYONE_WINDOW_MS = 60 * 60 * 1000;
+const MAX_FORWARD_CHATS = 5;
+
+module.exports = {
+  ALLOWED_REACTION_EMOJIS,
+  DELETE_EVERYONE_WINDOW_MS,
+  MAX_FORWARD_CHATS,
+};
