@@ -103,16 +103,40 @@ export function useChatMessages(chatId, options = {}) {
     setIsBootstrapping(true);
     setError(null);
     try {
-      await refreshFromLocal();
+      // Show local cache immediately when available (no-op / fast on web memory store).
+      try {
+        await refreshFromLocal();
+      } catch {
+        /* local store optional */
+      }
+
       const remote = await fetchMessages({ chatId, limit: 50 }).unwrap();
+      const decodedList = [];
       for (const message of remote.messages || []) {
         const decoded = await resolveDisplayMessage(deviceId, userId, message);
-        await replaceLocalWithServer(decoded);
+        decodedList.push(decoded);
+        try {
+          await replaceLocalWithServer(decoded);
+        } catch {
+          /* persist best-effort */
+        }
       }
-      await refreshFromLocal();
+
+      // Paint from network first so UI isn't blocked on local I/O.
+      setMessages(sortMessages(decodedList));
+
+      try {
+        await refreshFromLocal();
+      } catch {
+        /* already showing remote */
+      }
     } catch (err) {
       setError(err?.message || 'Failed to load messages');
-      await refreshFromLocal();
+      try {
+        await refreshFromLocal();
+      } catch {
+        /* ignore */
+      }
     } finally {
       setIsBootstrapping(false);
     }

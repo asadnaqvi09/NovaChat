@@ -224,7 +224,10 @@ export default function ChatsTabScreen({ navigation }) {
       className="flex-1 bg-light-bg dark:bg-dark-bg"
       style={{ paddingTop: insets.top }}
     >
-      <View className="h-[60px] flex-row items-center justify-between px-4">
+      <View
+        className="flex-row items-center justify-between px-4"
+        style={{ height: 56 }}
+      >
         <Text className="text-2xl font-bold tracking-tight text-light-text dark:text-dark-text">
           Chats
         </Text>
@@ -232,14 +235,14 @@ export default function ChatsTabScreen({ navigation }) {
           <Pressable
             accessibilityLabel="Search"
             onPress={() => navigation.navigate('Search')}
-            className="h-11 w-11 items-center justify-center"
+            className="h-10 w-10 items-center justify-center"
           >
             <Search size={22} color="#22C55E" strokeWidth={2} />
           </Pressable>
           <Pressable
             accessibilityLabel="Settings"
             onPress={() => navigation.navigate('Settings')}
-            className="h-11 w-11 items-center justify-center"
+            className="h-10 w-10 items-center justify-center"
           >
             <Settings size={22} color="#22C55E" strokeWidth={2} />
           </Pressable>

@@ -6,6 +6,7 @@ import {
   Pressable,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
 } from 'react-native';
 import { Shield } from 'lucide-react-native';
 import Toast from 'react-native-toast-message';
@@ -18,12 +19,14 @@ import secureStorage from '../../services/storage/secureStorage';
 import { buildDevicePayload } from '../../utils/deviceInfo';
 import { isValidOtp } from '../../utils/validators';
 import { formatPhoneDisplay } from '../../utils/formatPhone';
+import { useResponsiveLayout } from '../../utils/responsive';
 
 const RESEND_SECONDS = 60;
 
 export default function OtpVerifyScreen({ navigation, route }) {
   const { phone, displayPhone, defaultCountry, devOtp = null } = route.params || {};
   const insets = useSafeAreaInsets();
+  const { pagePadding, titleSize, otpBox, otpGap } = useResponsiveLayout();
   const dispatch = useAppDispatch();
   const hiddenInputRef = useRef(null);
 
@@ -122,94 +125,108 @@ export default function OtpVerifyScreen({ navigation, route }) {
       style={{ paddingTop: insets.top }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <Pressable
-        className="flex-1 px-6 pt-6"
-        style={{ paddingBottom: insets.bottom + 24 }}
-        onPress={() => hiddenInputRef.current?.focus()}
+      <ScrollView
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingHorizontal: pagePadding,
+          paddingTop: 24,
+          paddingBottom: insets.bottom + 24,
+        }}
+        keyboardShouldPersistTaps="handled"
       >
-        <View className="mb-6 h-16 w-16 items-center justify-center rounded-[20px] bg-nova-green/20">
-          <Shield size={30} color="#22C55E" strokeWidth={2} />
-        </View>
+        <Pressable className="flex-1" onPress={() => hiddenInputRef.current?.focus()}>
+          <View className="mb-6 h-16 w-16 items-center justify-center rounded-[20px] bg-nova-green/20">
+            <Shield size={30} color="#22C55E" strokeWidth={2} />
+          </View>
 
-        <Text className="mb-2.5 text-[28px] font-extrabold tracking-tight text-light-text dark:text-dark-text">
-          Verify your number
-        </Text>
-        <Text className="mb-9 text-[15px] leading-6 text-light-text-2 dark:text-dark-text-2">
-          We sent a 6-digit code to{' '}
-          <Text className="font-semibold text-light-text dark:text-dark-text">
-            {displayPhone || formatPhoneDisplay(phone)}
+          <Text
+            className="mb-2.5 font-extrabold tracking-tight text-light-text dark:text-dark-text"
+            style={{ fontSize: titleSize }}
+          >
+            Verify your number
           </Text>
-          . It expires in 5 minutes.
-        </Text>
-
-        <View className="mb-7 flex-row justify-center gap-2.5">
-          {digits.map((digit, i) => {
-            const isFilled = digit !== '';
-            const isActive = otp.length === i;
-            return (
-              <View
-                key={i}
-                className={`h-[60px] w-12 items-center justify-center rounded-[14px] border-2 ${
-                  isFilled || isActive
-                    ? 'border-nova-green bg-nova-green/15'
-                    : 'border-black/10 bg-light-surface dark:border-white/10 dark:bg-dark-surface'
-                }`}
-              >
-                <Text
-                  className={`text-2xl font-bold ${
-                    isFilled ? 'text-nova-green' : 'text-light-text-3 dark:text-dark-text-3'
-                  }`}
-                >
-                  {digit || (isActive ? '|' : '')}
-                </Text>
-              </View>
-            );
-          })}
-        </View>
-
-        <TextInput
-          ref={hiddenInputRef}
-          value={otp}
-          onChangeText={(v) => setOtp(v.replace(/\D/g, '').slice(0, 6))}
-          keyboardType="number-pad"
-          textContentType="oneTimeCode"
-          autoFocus
-          className="absolute h-px w-px opacity-0"
-          caretHidden
-        />
-
-        <View className="mb-8 items-center">
-          {countdown > 0 ? (
-            <Text className="text-sm text-light-text-2 dark:text-dark-text-2">
-              Resend code in{' '}
-              <Text className="font-semibold text-nova-green">
-                0:{String(countdown).padStart(2, '0')}
-              </Text>
+          <Text className="mb-9 text-[15px] leading-6 text-light-text-2 dark:text-dark-text-2">
+            We sent a 6-digit code to{' '}
+            <Text className="font-semibold text-light-text dark:text-dark-text">
+              {displayPhone || formatPhoneDisplay(phone)}
             </Text>
-          ) : (
-            <Pressable onPress={handleResend} disabled={isResending}>
-              <Text className="text-sm font-semibold text-nova-green">
-                {isResending ? 'Sending…' : 'Resend Code'}
-              </Text>
-            </Pressable>
-          )}
-        </View>
+            . It expires in 5 minutes.
+          </Text>
 
-        <View className="mt-auto">
-          <Button
-            label="Verify"
-            onPress={handleVerify}
-            disabled={!canVerify}
-            loading={isLoading}
+          <View
+            className="mb-7 flex-row justify-center"
+            style={{ gap: otpGap }}
+          >
+            {digits.map((digit, i) => {
+              const isFilled = digit !== '';
+              const isActive = otp.length === i;
+              return (
+                <View
+                  key={i}
+                  className={`items-center justify-center rounded-[14px] border-2 ${
+                    isFilled || isActive
+                      ? 'border-nova-green bg-nova-green/15'
+                      : 'border-black/10 bg-light-surface dark:border-white/10 dark:bg-dark-surface'
+                  }`}
+                  style={{ width: otpBox, height: Math.round(otpBox * 1.2) }}
+                >
+                  <Text
+                    className={`font-bold ${
+                      isFilled ? 'text-nova-green' : 'text-light-text-3 dark:text-dark-text-3'
+                    }`}
+                    style={{ fontSize: Math.round(otpBox * 0.42) }}
+                  >
+                    {digit || (isActive ? '|' : '')}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+
+          <TextInput
+            ref={hiddenInputRef}
+            value={otp}
+            onChangeText={(v) => setOtp(v.replace(/\D/g, '').slice(0, 6))}
+            keyboardType="number-pad"
+            textContentType="oneTimeCode"
+            autoFocus
+            className="absolute h-px w-px opacity-0"
+            caretHidden
           />
-          <Button
-            label="Wrong number?"
-            variant="outline"
-            onPress={() => navigation.goBack()}
-            className="mt-3"
-          />
-        </View>
-      </Pressable>
+
+          <View className="mb-8 items-center">
+            {countdown > 0 ? (
+              <Text className="text-sm text-light-text-2 dark:text-dark-text-2">
+                Resend code in{' '}
+                <Text className="font-semibold text-nova-green">
+                  0:{String(countdown).padStart(2, '0')}
+                </Text>
+              </Text>
+            ) : (
+              <Pressable onPress={handleResend} disabled={isResending}>
+                <Text className="text-sm font-semibold text-nova-green">
+                  {isResending ? 'Sending…' : 'Resend Code'}
+                </Text>
+              </Pressable>
+            )}
+          </View>
+
+          <View className="mt-auto">
+            <Button
+              label="Verify"
+              onPress={handleVerify}
+              disabled={!canVerify}
+              loading={isLoading}
+            />
+            <Button
+              label="Wrong number?"
+              variant="outline"
+              onPress={() => navigation.goBack()}
+              className="mt-3"
+            />
+          </View>
+        </Pressable>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }

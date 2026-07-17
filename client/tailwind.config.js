@@ -2,6 +2,7 @@
 module.exports = {
   content: [
     './App.js',
+    './App.jsx',
     './index.js',
     './src/**/*.{js,jsx}',
   ],

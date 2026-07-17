@@ -19,10 +19,12 @@ import { DEFAULT_COUNTRIES } from '../../constants/countries';
 import { normalizePhoneInput, formatNationalInput } from '../../utils/formatPhone';
 import { isValidPhoneDigits } from '../../utils/validators';
 import { useRequestOtpMutation } from '../../store/api/authApi';
+import { useResponsiveLayout } from '../../utils/responsive';
 
 export default function PhoneEntryScreen({ navigation }) {
   const { colors: theme } = useTheme();
   const insets = useSafeAreaInsets();
+  const { pagePadding, titleSize } = useResponsiveLayout();
   const [country, setCountry] = useState(DEFAULT_COUNTRIES[0]);
   const [phone, setPhone] = useState('');
   const [countrySheetOpen, setCountrySheetOpen] = useState(false);
@@ -70,15 +72,22 @@ export default function PhoneEntryScreen({ navigation }) {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
-        contentContainerClassName="grow px-6 pt-6"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingHorizontal: pagePadding,
+          paddingTop: 24,
+          paddingBottom: insets.bottom + 24,
+        }}
         keyboardShouldPersistTaps="handled"
       >
         <View className="mb-7 h-16 w-16 items-center justify-center rounded-[20px] bg-nova-green-dark">
           <MessageSquare color="#fff" size={30} strokeWidth={2} />
         </View>
 
-        <Text className="mb-2.5 text-[28px] font-extrabold leading-8 tracking-tight text-light-text dark:text-dark-text">
+        <Text
+          className="mb-2.5 font-extrabold leading-8 tracking-tight text-light-text dark:text-dark-text"
+          style={{ fontSize: titleSize }}
+        >
           Enter your phone number
         </Text>
         <Text className="mb-9 text-[15px] leading-6 text-light-text-2 dark:text-dark-text-2">
@@ -90,7 +99,8 @@ export default function PhoneEntryScreen({ navigation }) {
         </Text>
         <Pressable
           onPress={() => setCountrySheetOpen(true)}
-          className="h-14 flex-row items-center gap-3 rounded-cta border-[1.5px] border-black/10 bg-light-surface px-4 dark:border-white/10 dark:bg-dark-surface"
+          className="flex-row items-center gap-3 rounded-cta border-[1.5px] border-black/10 bg-light-surface px-4 dark:border-white/10 dark:bg-dark-surface"
+          style={{ height: 52 }}
         >
           <Text className="text-[22px]">{country.flag}</Text>
           <Text className="flex-1 text-[15px] font-medium text-light-text dark:text-dark-text">
@@ -126,8 +136,11 @@ export default function PhoneEntryScreen({ navigation }) {
       </ScrollView>
 
       <Modal visible={countrySheetOpen} animationType="slide" transparent>
-        <View className="flex-1 justify-end bg-black/40">
-          <View className="max-h-[70%] rounded-t-3xl bg-light-bg pb-6 dark:bg-dark-bg">
+        <View className="flex-1 items-center justify-end bg-black/40">
+          <View
+            className="max-h-[70%] w-full rounded-t-3xl bg-light-bg pb-6 dark:bg-dark-bg"
+            style={{ maxWidth: 440 }}
+          >
             <View className="flex-row items-center justify-between px-5 py-4">
               <Text className="text-lg font-bold text-light-text dark:text-dark-text">
                 Select country

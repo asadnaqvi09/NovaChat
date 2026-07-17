@@ -24,3 +24,5 @@ web-build/
 coverage/
 *.log
 .DS_Store
+
+LinkedinPost.md

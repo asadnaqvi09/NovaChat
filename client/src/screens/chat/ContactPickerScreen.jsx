@@ -111,8 +111,17 @@ export default function ContactPickerScreen({ navigation }) {
   const canAdd = useMemo(() => isValidPhoneDigits(phone), [phone]);
 
   async function handleSelectContact(contact) {
-    const peerUserId = contact.contactUserId || contact.user?.id;
-    if (!peerUserId) {
+    const rawPeerId = contact.user?.id || contact.contactUserId;
+    const peerUserId =
+      typeof rawPeerId === 'string'
+        ? rawPeerId
+        : rawPeerId?._id
+          ? String(rawPeerId._id)
+          : rawPeerId?.id
+            ? String(rawPeerId.id)
+            : null;
+
+    if (!peerUserId || !/^[a-fA-F0-9]{24}$/.test(peerUserId)) {
       Toast.show({
         type: 'error',
         text1: 'Contact unavailable',
@@ -129,7 +138,7 @@ export default function ContactPickerScreen({ navigation }) {
         userId: peerUserId,
       }).unwrap();
 
-      navigation.replace('Chat', {
+      navigation.navigate('Chat', {
         chatId: result.chat.id,
         title: result.chat.title,
         peer: result.chat.peer,

@@ -4,8 +4,8 @@ import {
   Image,
   Pressable,
   Text,
-  Dimensions,
   ActivityIndicator,
+  useWindowDimensions,
 } from 'react-native';
 import { ArrowLeft, Download } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,7 +17,7 @@ import {
 
 export default function MediaViewerScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
-  const { width, height } = Dimensions.get('window');
+  const { width, height } = useWindowDimensions();
   const uri = route.params?.uri;
   const title = route.params?.title || 'Photo';
   const mediaKind = route.params?.mediaKind === 'audio' ? 'audio' : 'photo';

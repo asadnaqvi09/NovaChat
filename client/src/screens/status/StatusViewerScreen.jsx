@@ -5,7 +5,7 @@ import {
   Pressable,
   Image,
   ActivityIndicator,
-  Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 import { ArrowLeft, Eye, Trash2 } from 'lucide-react-native';
 import Toast from 'react-native-toast-message';
@@ -21,11 +21,11 @@ import Avatar from '../../components/ui/Avatar';
 import ErrorState from '../../components/ui/ErrorState';
 import { formatChatTime } from '../../utils/formatTime';
 
-const { width: SCREEN_W } = Dimensions.get('window');
 const ITEM_DURATION_MS = 5000;
 
 export default function StatusViewerScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
+  const { width: SCREEN_W } = useWindowDimensions();
   const userId = route.params?.userId;
   const startIndex = route.params?.startIndex || 0;
   const myUserId = useAppSelector((s) => s.auth.user?.id);

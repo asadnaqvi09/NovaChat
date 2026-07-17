@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, Image, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, Image, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { Audio } from 'expo-av';
 import { Star, Play, Pause } from 'lucide-react-native';
 import DeliveryTicks from './DeliveryTicks';
 import ReplyQuote from './ReplyQuote';
 import ReactionBar from './ReactionBar';
+import { clamp } from '../../utils/responsive';
 
 function formatBubbleTime(dateStr) {
   if (!dateStr) return '';
@@ -71,7 +72,7 @@ function VoiceBubbleBody({ message, mine }) {
   }
 
   return (
-    <View className="min-w-[180px] flex-row items-center gap-2 py-1">
+    <View className="min-w-[140px] max-w-full flex-row items-center gap-2 py-1">
       <Pressable
         accessibilityLabel={playing ? 'Pause voice note' : 'Play voice note'}
         onPress={togglePlay}
@@ -115,6 +116,9 @@ export default function MessageBubble({
   onToggleReaction,
   onPressMedia,
 }) {
+  const { width: windowWidth } = useWindowDimensions();
+  const mediaSize = clamp(Math.floor(windowWidth * 0.58), 140, 220);
+
   const timeLabel = useMemo(
     () => formatBubbleTime(message?.createdAt),
     [message?.createdAt],
@@ -162,7 +166,7 @@ export default function MessageBubble({
     <Pressable
       onLongPress={() => onLongPress?.(message)}
       delayLongPress={250}
-      className={`mb-1.5 max-w-[78%] px-1 ${mine ? 'items-end' : 'items-start'}`}
+      className={`mb-1.5 max-w-[85%] px-1 ${mine ? 'items-end' : 'items-start'}`}
     >
       <View className={`overflow-hidden px-3 py-2 ${bubbleClass}`}>
         {message?.replyTo ? <ReplyQuote replyTo={message.replyTo} mine={mine} /> : null}
@@ -185,11 +189,14 @@ export default function MessageBubble({
             {imageUri ? (
               <Image
                 source={{ uri: imageUri }}
-                style={{ width: 220, height: 220, borderRadius: 12 }}
+                style={{ width: mediaSize, height: mediaSize, borderRadius: 12 }}
                 resizeMode="cover"
               />
             ) : (
-              <View className="h-[160px] w-[220px] items-center justify-center rounded-xl bg-black/20">
+              <View
+                className="items-center justify-center rounded-xl bg-black/20"
+                style={{ width: mediaSize, height: Math.round(mediaSize * 0.72) }}
+              >
                 <ActivityIndicator color="#22C55E" />
               </View>
             )}

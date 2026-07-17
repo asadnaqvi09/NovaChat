@@ -28,10 +28,14 @@ import {
   uploadAvatarToCloudinary,
 } from '../../services/media/avatarUpload';
 import { isValidDisplayName } from '../../utils/validators';
+import { useResponsiveLayout } from '../../utils/responsive';
 
 export default function ProfileSetupScreen() {
   const insets = useSafeAreaInsets();
+  const { pagePadding, isNarrow } = useResponsiveLayout();
   const dispatch = useAppDispatch();
+  const avatarSize = isNarrow ? 88 : 104;
+  const swatchSize = isNarrow ? 28 : 32;
 
   const [displayName, setDisplayName] = useState('');
   const [aboutText, setAboutText] = useState('');
@@ -120,11 +124,18 @@ export default function ProfileSetupScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
-        contentContainerClassName="grow px-6 pt-6"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingHorizontal: pagePadding,
+          paddingTop: 24,
+          paddingBottom: insets.bottom + 24,
+        }}
         keyboardShouldPersistTaps="handled"
       >
-        <Text className="mb-2.5 text-center text-[26px] font-extrabold tracking-tight text-light-text dark:text-dark-text">
+        <Text
+          className="mb-2.5 text-center font-extrabold tracking-tight text-light-text dark:text-dark-text"
+          style={{ fontSize: isNarrow ? 22 : 26 }}
+        >
           Set up your profile
         </Text>
         <Text className="mb-8 text-center text-sm leading-5 text-light-text-2 dark:text-dark-text-2">
@@ -133,13 +144,17 @@ export default function ProfileSetupScreen() {
 
         <View className="relative mb-6 self-center">
           <View
-            className="h-[104px] w-[104px] items-center justify-center overflow-hidden rounded-full"
-            style={{ backgroundColor: avatarColor }}
+            className="items-center justify-center overflow-hidden rounded-full"
+            style={{
+              backgroundColor: avatarColor,
+              width: avatarSize,
+              height: avatarSize,
+            }}
           >
             {previewUri ? (
               <Image source={{ uri: previewUri }} className="h-full w-full" />
             ) : (
-              <User size={44} color="#fff" strokeWidth={1.5} />
+              <User size={isNarrow ? 36 : 44} color="#fff" strokeWidth={1.5} />
             )}
           </View>
           <Pressable
@@ -156,15 +171,19 @@ export default function ProfileSetupScreen() {
           </Pressable>
         </View>
 
-        <View className="mb-7 flex-row justify-center gap-2.5">
+        <View className="mb-7 flex-row flex-wrap justify-center gap-2.5">
           {AVATAR_COLORS.map((c) => {
             const selected = c === avatarColor;
             return (
               <Pressable
                 key={c}
                 onPress={() => setAvatarColor(c)}
-                className={`h-8 w-8 rounded-full ${selected ? 'scale-110 border-[2.5px] border-white' : ''}`}
-                style={{ backgroundColor: c }}
+                className={`rounded-full ${selected ? 'scale-110 border-[2.5px] border-white' : ''}`}
+                style={{
+                  backgroundColor: c,
+                  width: swatchSize,
+                  height: swatchSize,
+                }}
               />
             );
           })}

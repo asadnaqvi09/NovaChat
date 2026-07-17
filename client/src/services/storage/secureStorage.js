@@ -1,4 +1,4 @@
-﻿import * as SecureStore from 'expo-secure-store';
+﻿import kvStorage from './kvStorage';
 import syncStorage from './syncStorage';
 
 const KEYS = {
@@ -12,16 +12,16 @@ async function saveSession({ accessToken, refreshToken, deviceId, user }) {
   try {
     const ops = [];
     if (accessToken != null) {
-      ops.push(SecureStore.setItemAsync(KEYS.accessToken, accessToken));
+      ops.push(kvStorage.setItem(KEYS.accessToken, accessToken));
     }
     if (refreshToken != null) {
-      ops.push(SecureStore.setItemAsync(KEYS.refreshToken, refreshToken));
+      ops.push(kvStorage.setItem(KEYS.refreshToken, refreshToken));
     }
     if (deviceId != null) {
-      ops.push(SecureStore.setItemAsync(KEYS.deviceId, deviceId));
+      ops.push(kvStorage.setItem(KEYS.deviceId, deviceId));
     }
     if (user != null) {
-      ops.push(SecureStore.setItemAsync(KEYS.user, JSON.stringify(user)));
+      ops.push(kvStorage.setItem(KEYS.user, JSON.stringify(user)));
     }
     await Promise.all(ops);
   } catch (error) {
@@ -33,10 +33,10 @@ async function saveSession({ accessToken, refreshToken, deviceId, user }) {
 async function loadSession() {
   try {
     const [accessToken, refreshToken, deviceId, userRaw] = await Promise.all([
-      SecureStore.getItemAsync(KEYS.accessToken),
-      SecureStore.getItemAsync(KEYS.refreshToken),
-      SecureStore.getItemAsync(KEYS.deviceId),
-      SecureStore.getItemAsync(KEYS.user),
+      kvStorage.getItem(KEYS.accessToken),
+      kvStorage.getItem(KEYS.refreshToken),
+      kvStorage.getItem(KEYS.deviceId),
+      kvStorage.getItem(KEYS.user),
     ]);
 
     let user = null;
@@ -62,10 +62,10 @@ async function loadSession() {
 async function clearSession() {
   try {
     await Promise.all([
-      SecureStore.deleteItemAsync(KEYS.accessToken),
-      SecureStore.deleteItemAsync(KEYS.refreshToken),
-      SecureStore.deleteItemAsync(KEYS.deviceId),
-      SecureStore.deleteItemAsync(KEYS.user),
+      kvStorage.deleteItem(KEYS.accessToken),
+      kvStorage.deleteItem(KEYS.refreshToken),
+      kvStorage.deleteItem(KEYS.deviceId),
+      kvStorage.deleteItem(KEYS.user),
       syncStorage.clearLastSyncSeq(),
     ]);
   } catch (error) {
@@ -76,7 +76,7 @@ async function clearSession() {
 async function updateStoredUser(user) {
   try {
     if (!user) return;
-    await SecureStore.setItemAsync(KEYS.user, JSON.stringify(user));
+    await kvStorage.setItem(KEYS.user, JSON.stringify(user));
   } catch (error) {
     console.warn('[secureStorage] updateStoredUser failed', error?.message);
   }

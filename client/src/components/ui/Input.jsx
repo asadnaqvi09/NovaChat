@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput } from 'react-native';
 import { useTheme } from '../../app/providers/ThemeProvider';
+import { useResponsiveLayout } from '../../utils/responsive';
 
 export default function Input({
   label,
@@ -17,6 +18,7 @@ export default function Input({
   ...rest
 }) {
   const { colors: theme } = useTheme();
+  const { isNarrow } = useResponsiveLayout();
   const [focused, setFocused] = useState(false);
 
   const borderClass = error
@@ -34,8 +36,11 @@ export default function Input({
       ) : null}
       <View
         className={`flex-row items-center rounded-cta border-[1.5px] bg-light-surface px-4 dark:bg-dark-surface ${
-          multiline ? 'min-h-20 items-start py-3.5' : 'min-h-14'
+          multiline ? 'items-start py-3.5' : ''
         } ${borderClass} ${focused && !error ? 'shadow-sm shadow-nova-green/20' : ''}`}
+        style={{
+          minHeight: multiline ? (isNarrow ? 72 : 80) : isNarrow ? 48 : 56,
+        }}
       >
         {prefix ? (
           <>
@@ -57,9 +62,12 @@ export default function Input({
           keyboardType={keyboardType}
           autoFocus={autoFocus}
           className={`flex-1 py-0 font-medium text-light-text dark:text-dark-text ${
-            multiline ? 'w-full text-[15px] font-normal' : 'text-[17px] tracking-wide'
+            multiline ? 'w-full text-[15px] font-normal' : 'tracking-wide'
           }`}
-          style={multiline ? { textAlignVertical: 'top' } : undefined}
+          style={[
+            multiline ? { textAlignVertical: 'top' } : null,
+            !multiline ? { fontSize: isNarrow ? 16 : 17 } : null,
+          ]}
           {...rest}
         />
       </View>

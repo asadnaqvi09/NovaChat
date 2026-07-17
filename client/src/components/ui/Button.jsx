@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, Text, ActivityIndicator, View } from 'react-native';
+import { useResponsiveLayout } from '../../utils/responsive';
 
 export default function Button({
   label,
@@ -10,6 +11,8 @@ export default function Button({
   className = '',
 }) {
   const isDisabled = disabled || loading;
+  const { isNarrow } = useResponsiveLayout();
+  const primaryHeight = isNarrow ? 48 : 56;
 
   if (variant === 'ghost') {
     return (
@@ -32,7 +35,8 @@ export default function Button({
         accessibilityLabel={label}
         onPress={onPress}
         disabled={isDisabled}
-        className={`h-12 w-full items-center justify-center rounded-cta border-[1.5px] border-black/10 active:bg-light-surface dark:border-white/10 ${isDisabled ? 'opacity-60' : ''} ${className}`}
+        className={`w-full items-center justify-center rounded-cta border-[1.5px] border-black/10 active:bg-light-surface dark:border-white/10 ${isDisabled ? 'opacity-60' : ''} ${className}`}
+        style={{ height: isNarrow ? 44 : 48 }}
       >
         {loading ? (
           <ActivityIndicator color="#6B7280" />
@@ -54,9 +58,10 @@ export default function Button({
       className={`w-full overflow-hidden rounded-cta active:opacity-90 ${className}`}
     >
       <View
-        className={`h-14 items-center justify-center rounded-cta ${
+        className={`items-center justify-center rounded-cta ${
           isDisabled ? 'bg-light-text-3' : 'bg-nova-green-dark'
         }`}
+        style={{ height: primaryHeight }}
       >
         {loading ? (
           <ActivityIndicator color="#fff" />

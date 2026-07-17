@@ -1,11 +1,14 @@
 import React from 'react';
 import ThemeProvider from './ThemeProvider';
 import SocketProvider from './SocketProvider';
+import AppShell from '../../components/layout/AppShell';
 
 export default function AppProviders({ children }) {
   return (
     <ThemeProvider>
-      <SocketProvider>{children}</SocketProvider>
+      <AppShell>
+        <SocketProvider>{children}</SocketProvider>
+      </AppShell>
     </ThemeProvider>
   );
 }

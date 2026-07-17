@@ -1,11 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
 import { useAppSelector } from '../store/hooks';
-import { registerPushTokenWithServer } from '../services/push/pushRegistration';
-import {
-  bindNotificationListeners,
-  handleInitialNotificationResponse,
-} from '../services/push/notificationHandler';
 
 function resolvePlatform() {
   if (Platform.OS === 'ios') return 'ios';
@@ -13,6 +8,9 @@ function resolvePlatform() {
   return 'unknown';
 }
 
+/**
+ * Push is native-only. Skip on web so expo-notifications doesn't warn / load.
+ */
 export function usePushBootstrap({ enabled = true } = {}) {
   const accessToken = useAppSelector((s) => s.auth.accessToken);
   const status = useAppSelector((s) => s.auth.status);
@@ -20,12 +18,32 @@ export function usePushBootstrap({ enabled = true } = {}) {
   const registeredForRef = useRef(null);
 
   useEffect(() => {
-    const unbind = bindNotificationListeners();
-    handleInitialNotificationResponse().catch(() => {});
-    return unbind;
+    if (Platform.OS === 'web') return undefined;
+
+    let unbind = () => {};
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const { bindNotificationListeners, handleInitialNotificationResponse } = await import(
+          '../services/push/notificationHandler'
+        );
+        if (cancelled) return;
+        unbind = bindNotificationListeners() || (() => {});
+        handleInitialNotificationResponse().catch(() => {});
+      } catch {
+        /* push optional */
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      unbind();
+    };
   }, []);
 
   useEffect(() => {
+    if (Platform.OS === 'web') return undefined;
     if (!enabled || status !== 'authenticated' || !accessToken) {
       registeredForRef.current = null;
       lastTokenRef.current = null;
@@ -37,6 +55,10 @@ export function usePushBootstrap({ enabled = true } = {}) {
     async function register(force = false) {
       const sessionKey = accessToken.slice(0, 24);
       if (!force && registeredForRef.current === sessionKey) return;
+
+      const { registerPushTokenWithServer } = await import(
+        '../services/push/pushRegistration'
+      );
 
       const result = await registerPushTokenWithServer({
         accessToken,

@@ -37,6 +37,7 @@ import { useTyping } from '../../hooks/useTyping';
 import { pickChatImage } from '../../utils/permissions';
 import { compressChatImage } from '../../services/media/imageCompressor';
 import { uploadToCloudinary } from '../../services/media/mediaUploader';
+import { useResponsiveLayout } from '../../utils/responsive';
 import {
   saveErrorToast,
   saveMediaToDevice,
@@ -64,6 +65,7 @@ import VoiceRecordingOverlay from '../../components/chat/VoiceRecordingOverlay';
 export default function ChatScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
   const { colors: theme } = useTheme();
+  const { iconBtn, isNarrow } = useResponsiveLayout();
   const myUserId = useAppSelector((s) => s.auth.user?.id);
   const listRef = useRef(null);
 
@@ -709,20 +711,27 @@ export default function ChatScreen({ navigation, route }) {
       style={{ paddingTop: insets.top }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <View className="h-[60px] flex-row items-center gap-1 border-b border-black/5 px-2 dark:border-white/5">
+      <View className="h-[56px] flex-row items-center border-b border-black/5 px-1 dark:border-white/5">
         <Pressable
           accessibilityLabel="Back"
-          onPress={() => navigation.goBack()}
-          className="h-11 w-11 items-center justify-center"
+          onPress={() => {
+            if (navigation.canGoBack()) {
+              navigation.goBack();
+            } else {
+              navigation.navigate('HomeTabs');
+            }
+          }}
+          className="items-center justify-center"
+          style={{ width: iconBtn, height: iconBtn }}
         >
-          <ArrowLeft size={22} color={theme.text} strokeWidth={2} />
+          <ArrowLeft size={isNarrow ? 20 : 22} color={theme.text} strokeWidth={2} />
         </Pressable>
 
         <Avatar
           name={title}
           color={chat?.avatarColor || peer?.avatarColor || '#16A34A'}
           uri={chat?.avatarUrl || peer?.avatarUrl}
-          size={36}
+          size={isNarrow ? 32 : 36}
           online={!isGroup && presence.isOnline}
         />
 
@@ -735,11 +744,12 @@ export default function ChatScreen({ navigation, route }) {
               navigation.navigate('GroupInfo', { chatId });
             }
           }}
-          className="min-w-0 flex-1 px-2"
+          className="min-w-0 flex-1 px-1.5"
         >
           <Text
             numberOfLines={1}
-            className="text-[17px] font-semibold tracking-tight text-light-text dark:text-dark-text"
+            className="font-semibold tracking-tight text-light-text dark:text-dark-text"
+            style={{ fontSize: isNarrow ? 15 : 17 }}
           >
             {title}
           </Text>
@@ -765,35 +775,43 @@ export default function ChatScreen({ navigation, route }) {
         <Pressable
           accessibilityLabel="Voice call"
           onPress={() => startCall('voice')}
-          className="h-11 w-11 items-center justify-center"
+          className="items-center justify-center"
+          style={{ width: iconBtn, height: iconBtn }}
         >
-          <Phone size={20} color={theme.text} strokeWidth={2} />
+          <Phone size={isNarrow ? 18 : 20} color={theme.text} strokeWidth={2} />
         </Pressable>
         <Pressable
           accessibilityLabel="Video call"
           onPress={() => startCall('video')}
-          className="h-11 w-11 items-center justify-center"
+          className="items-center justify-center"
+          style={{ width: iconBtn, height: iconBtn }}
         >
-          <Video size={20} color={theme.text} strokeWidth={2} />
+          <Video size={isNarrow ? 18 : 20} color={theme.text} strokeWidth={2} />
         </Pressable>
-        <Pressable
-          accessibilityLabel="Starred messages"
-          onPress={() => navigation.navigate('StarredMessages')}
-          className="h-11 w-11 items-center justify-center"
-        >
-          <Star size={20} color="#22C55E" strokeWidth={2} />
-        </Pressable>
+        {!isNarrow ? (
+          <Pressable
+            accessibilityLabel="Starred messages"
+            onPress={() => navigation.navigate('StarredMessages')}
+            className="items-center justify-center"
+            style={{ width: iconBtn, height: iconBtn }}
+          >
+            <Star size={20} color="#22C55E" strokeWidth={2} />
+          </Pressable>
+        ) : null}
         <Pressable
           accessibilityLabel={isGroup ? 'Group info' : 'Chat options'}
           onPress={() => {
             if (isGroup && chatId) {
               navigation.navigate('GroupInfo', { chatId });
+            } else if (isNarrow) {
+              navigation.navigate('StarredMessages');
             }
           }}
-          disabled={!isGroup}
-          className={`h-11 w-11 items-center justify-center ${isGroup ? '' : 'opacity-40'}`}
+          disabled={!isGroup && !isNarrow}
+          className={`items-center justify-center ${isGroup || isNarrow ? '' : 'opacity-40'}`}
+          style={{ width: iconBtn, height: iconBtn }}
         >
-          <MoreVertical size={20} color={theme.text} strokeWidth={2} />
+          <MoreVertical size={isNarrow ? 18 : 20} color={theme.text} strokeWidth={2} />
         </Pressable>
       </View>
 
